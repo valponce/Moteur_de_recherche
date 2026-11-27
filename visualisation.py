@@ -1,10 +1,18 @@
 from matplotlib import pyplot as plt
+from scipy.sparse import find, csr_matrix
+import matplotlib.pyplot as plt
+import pandas as pd
+from scipy.linalg import norm
+#from IPython.display import display, HTML
 BLEU, ORANGE, GRIS = "#68baed", "#fa7e4d", "#a8a692"
 
-def plot_distribution(effectifs, title, xlabel, ylabel, bins=30, couleur_barres=BLEU):
+def plot_distribution(effectifs, title, xlabel, ylabel, bins=30, couleur_barres=BLEU, log = False):
     """Histogramme avec la médiane en pointillés (on l'utilise un peu partout)."""
     plt.figure()
-    plt.hist(effectifs, bins=bins, color=couleur_barres, edgecolor="white")
+    if log:
+        plt.hist(effectifs, bins=bins, color=couleur_barres, edgecolor="white",log = True)
+    else :
+        plt.hist(effectifs, bins=bins, color=couleur_barres, edgecolor="white")
     plt.title(title)
     plt.xlabel(xlabel)
     plt.ylabel(ylabel)
@@ -12,11 +20,7 @@ def plot_distribution(effectifs, title, xlabel, ylabel, bins=30, couleur_barres=
     plt.tight_layout()
     plt.show()
 
-from scipy.sparse import find, csr_matrix
-import matplotlib.pyplot as plt
-import pandas as pd
-from scipy.linalg import norm
-#from IPython.display import display, HTML
+
 
 # des options permettent de limiter (ou non) le nombre de lignes/colonnes affichées
 # par exemple :
