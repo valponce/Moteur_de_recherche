@@ -1,9 +1,11 @@
 from matplotlib import pyplot as plt
+from networkx import display
 from scipy.sparse import find, csr_matrix
 import matplotlib.pyplot as plt
 import pandas as pd
 from scipy.linalg import norm
-#from IPython.display import display, HTML
+from IPython.display import display, HTML
+
 BLEU, ORANGE, GRIS = "#68baed", "#fa7e4d", "#a8a692"
 
 def plot_distribution(effectifs, title, xlabel, ylabel, bins=30, couleur_barres=BLEU, log = False):
@@ -38,16 +40,16 @@ def print_feats(v, features, top_n = 30):
     return pd.DataFrame({"word" : [t[2] for t in top_feats], "value": [t[1] for t in top_feats]})   
 
 # fonction qui permet d'afficher plusieurs tables pandas côte à côte (c'est cadeau)
-# def display_side_by_side(dfs:list, captions:list):
-#     """Display tables side by side to save vertical space
-#     Input:
-#         dfs: list of pandas.DataFrame
-#         captions: list of table captions
-#     """
-#     output = ""
-#     combined = dict(zip(captions, dfs))
-#     for caption, df in combined.items():
-#         output += df.style.set_table_attributes("style='display:inline'").set_caption(caption)._repr_html_()
-#         output += "&emsp;"
-#         #output += "\xa0\xa0\xa0"
-#     display(HTML(output))
+def display_side_by_side(dfs:list, captions:list):
+    """Display tables side by side to save vertical space
+    Input:
+        dfs: list of pandas.DataFrame
+        captions: list of table captions
+    """
+    output = ""
+    combined = dict(zip(captions, dfs))
+    for caption, df in combined.items():
+        output += df.style.set_table_attributes("style='display:inline'").set_caption(caption)._repr_html_()
+        output += "&emsp;"
+        #output += "\xa0\xa0\xa0"
+    display(HTML(output))
