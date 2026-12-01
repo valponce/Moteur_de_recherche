@@ -16,7 +16,7 @@ def load_queries(file_path):
     f = open(file_path, "r", encoding="utf-8")
     for line in f:
         q = json.loads(line)
-        queries[q["_id"]] = q
+        queries[q["_id"]] = q # @Valentine va fusionner cette fonction avec sa version 
     f.close()
     return queries
 
