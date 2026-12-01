@@ -1,6 +1,7 @@
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
+import os
 
 def vectorize_corpus(documents, stop = None, lcase=True, token_pattern=r"(?u)\b[^\d\W_]{2,}\b",
                     stripAccents = None , mindf = 1, maxdf = 1000000, tfidf = False , analyzer ='word'):
@@ -98,3 +99,17 @@ def evaluation(valid, predictions):
 #     somme_f = somme_f + f
 #     somme_auc = somme_auc + auc
 #     n = n + 1
+
+
+def load_or_encode_embeddings(file_path,text):
+    if os.path.isfile(file_path):
+        print("Embeddings déjà présents.")
+        _embedding = np.load(file_path)
+    else:
+        _embedding = model.encode(
+            text,
+            batch_size=32,
+            show_progress_bar=True,
+        )
+        np.save(file_path, _embedding)
+    return _embedding
