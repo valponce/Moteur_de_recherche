@@ -1,6 +1,7 @@
 import csv
 import json
 from typing import Dict
+import numpy as np
 import pandas as pd
 
 def load_json(file_path: str) -> Dict[str, Dict]:
@@ -38,4 +39,7 @@ def load_qrels(file_path: str) -> Dict[str, Dict[str, int]]:
                     dict[query_id].update([(corpus_id,int(score))])
     return dict
 
-
+def load_embedding(file_path: str):
+    with open(file_path, "r", encoding="utf-8") as f:
+        data = np.genfromtxt(f, delimiter=",")
+    return data
