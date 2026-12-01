@@ -13,7 +13,7 @@ ids = []
 textes = []
 for doc_id in corpus:
     ids.append(doc_id)
-    textes.append(corpus[doc_id]["title"] + " " + corpus[doc_id]["text"])
+    textes.append(corpus[doc_id]["title"] + " " + corpus[doc_id]["text"]) # @Valentine va fusionner cette fonction avec sa version 
 
 # TF-IDF sur tout le corpus
 vectorizer = TfidfVectorizer(stop_words="english")
