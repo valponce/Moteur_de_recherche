@@ -4,7 +4,7 @@ import numpy as np
 
 def vectorize_corpus(corpus,
         stop = 'english', lcase=True,token_pattern=r"(?u)\b[^\d\W_]{2,}\b",
-        stripAccents = None , mindf = 1, maxdf = 10000, tfidf = False):
+        stripAccents = None , mindf = 1, maxdf = 10000, tfidf = False , analyzer ='word'):
     """Vectorise un corpus de documents et crée le vocabulaire associé"""
     corpus_titres = [dic["text"] for dic in corpus.values()]
     if tfidf :
@@ -16,6 +16,7 @@ def vectorize_corpus(corpus,
             dtype=np.float32,
             strip_accents = stripAccents,
             token_pattern=token_pattern,
+            analyzer = analyzer
         )        
     else:
         vectorizer = CountVectorizer(
@@ -26,6 +27,7 @@ def vectorize_corpus(corpus,
             dtype=np.int32,
             strip_accents = stripAccents,
             token_pattern=token_pattern,
+            analyzer = analyzer
         )
 
     
@@ -41,7 +43,7 @@ def vectorize_queries(queries,vectorizer):
     queries_titles = [dic["text"] for dic in queries.values()]
     return vectorizer.transform(queries_titles)
 
-def select_kbest(requetes, documents, query_ids, doc_ids, k=10,):
+def select_kbest(requetes, documents, query_ids, doc_ids, k=10):
     """Calcule la similarité cosinus et retourne les k meilleurs IDs de documents par requête."""
     similarity_matrix = cosine_similarity(requetes, documents)
     
