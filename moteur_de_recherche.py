@@ -1,7 +1,13 @@
+from matplotlib import pyplot as plt
+from gensim import corpora
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 import os
+from gensim.models import LsiModel
+from gensim import matutils
+from gensim.models.coherencemodel import CoherenceModel
+
 
 def vectorize_corpus(documents, stop = None, lcase=True, token_pattern=r"(?u)\b[^\d\W_]{2,}\b",
                     stripAccents = None , mindf = 1, maxdf = 1000000, tfidf = False , analyzer ='word'):
@@ -120,3 +126,14 @@ def load_or_encode_embeddings(file_path,text):
         )
         np.save(file_path, _embedding)
     return _embedding
+
+
+def create_gensim_lsa_model(doc_term_matrix, number_of_topics, words, vocab):
+    """Train an LSA model from a (docs x terms) sparse matrix and vocabulary array."""
+    id2word = {idx: token for idx, token in enumerate(vocab)}
+    corpus = matutils.Sparse2Corpus(doc_term_matrix.T)
+
+    lsamodel = LsiModel(corpus=corpus, num_topics=number_of_topics, id2word=id2word)
+    print(lsamodel.print_topics(num_topics=number_of_topics, num_words=words))
+    return lsamodel
+
