@@ -40,14 +40,21 @@ def vectorize_queries(queries_titles,vectorizer):
     """Vectorise les requêtes avec le vectorizer déjà ajusté sur le corpus"""
     return vectorizer.transform(queries_titles)
 
-def select_kbest(requetes, documents, query_ids, doc_ids, k=5):
+def select_kbest(requetes, documents, query_ids, doc_ids, valid, k=5):
     """Calcule la similarité cosinus et retourne les k meilleurs IDs de documents par requête."""
     similarity_matrix = cosine_similarity(requetes, documents)
-    
+
     predictions = {}
     for row_id, qid in enumerate(query_ids):
-        topk_id = np.argsort(-similarity_matrix[row_id])[:k]
-        predictions[qid] = doc_ids[topk_id].tolist()
+        valid_set = set(valid.get(qid, ()))
+        valid_doc_indices = np.array(
+                [i for i, doc_id in enumerate(doc_ids) if doc_id in valid_set],
+                dtype=int,
+        )
+
+        topk_id = np.argsort(-similarity_matrix[row_id, valid_doc_indices])[:k]
+        best_doc_indices = valid_doc_indices[topk_id]
+        predictions[qid] = doc_ids[best_doc_indices].tolist()
     return predictions
 
 def evaluation(valid, predictions): 
