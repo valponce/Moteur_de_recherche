@@ -229,30 +229,40 @@ def vecteur_themes(ldamodel, bow, ntopics):
         vecteur[num_theme] = proba
     return vecteur
 
-
-def ecrire_soumission(classements, fichier, fichier_test="./data/test_final.tsv", debut=0):
-    # on met tout les scores dans un dictionnaire pour les retrouver facilement
-    scores = {}
+def ecrire_soumission(classements, fichier, fichier_exemple="./data/sample_submission_1.csv", k=5):
+    # on met 1 pour les k meilleurs candidats de chaque requete et 0 pour les autres
+    etiquettes = {}
     for qid in classements:
-        for cid, score in classements[qid]:
-            scores[(qid, cid)] = score
+        liste = sorted(classements[qid], key=lambda x: x[1], reverse=True)
+        rang = 0
+        for cid, score in liste:
+            if rang < k:
+                etiquettes[(qid, cid)] = 1
+            else:
+                etiquettes[(qid, cid)] = 0
+            rang = rang + 1
 
-    # on relit test_final dans le meme ordre que kaggle
-    f = open(fichier_test, encoding="utf-8")
+    # on suit exactement les lignes du fichier exemple de kaggle
+    f = open(fichier_exemple, encoding="utf-8")
     lignes = f.readlines()
     f.close()
 
     sortie = open(fichier, "w", encoding="utf-8")
-    sortie.write("RowId,score\n")
-    numero = debut
+    sortie.write("RowId,query-id,corpus-id,score\n")
+    manquant = 0
     for ligne in lignes[1:]:
-        morceaux = ligne.strip().split("\t")
-        if len(morceaux) < 2:
+        morceaux = ligne.strip().split(",")
+        if len(morceaux) < 3:
             continue
-        qid = morceaux[0]
-        cid = morceaux[1]
-        score = scores.get((qid, cid), 0)
-        sortie.write(str(numero) + "," + str(score) + "\n")
-        numero = numero + 1
+        rowid = morceaux[0]
+        qid = morceaux[1]
+        cid = morceaux[2]
+        if (qid, cid) in etiquettes:
+            valeur = etiquettes[(qid, cid)]
+        else:
+            valeur = 0
+            manquant = manquant + 1
+        sortie.write(rowid + "," + qid + "," + cid + "," + str(valeur) + "\n")
     sortie.close()
-    print("Fichier", fichier, "écrit avec", numero - debut, "lignes")
+    print("Fichier", fichier, "ecrit avec", len(lignes) - 1, "lignes")
+    print("paires sans score :", manquant)
