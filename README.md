@@ -1,6 +1,6 @@
 # Moteur de recherche darticles scientifiques
 
-Projet du cours MOD 7.2 Introduction a la science des donnees Ecole Centrale de Lyon
+Projet du cours MOD 7.2 Introduction a la science des donnees Ecole Centrale de Lyon. 
 
 ## Le but
 
@@ -9,6 +9,8 @@ Pour un article donne la requete on a une trentaine darticles candidats
 Le moteur donne un score a chaque candidat et les trie pour que les 5 citations arrivent en haut
 
 ## Contenu du depot
+
+Veuillez nous excuser pour le retard du dernier commit : nous avons constaté que le notebook ne s'affichait pas sur GitHub.
 
 - `BE_CS2.ipynb` le notebook du prof complete avec toutes nos reponses et nos observations
 - `load.py` chargement des fichiers corpus requetes valid et test
