@@ -64,40 +64,43 @@ def select_kbest(requetes, documents, query_ids, doc_ids, valid, k=5):
     return predictions
 
 def evaluation(valid, predictions): 
-    accuracy = 0
-    recall = 0
-    fscore = 0
-    nb_queries = 0
+    precisions = 0
+    recalls = 0
+    fscores = 0
+    nb_queries = len(valid.keys())
 
-    for qid in predictions.keys():
-        
-        if qid in valid.keys():
-            nb_relevant = 0
-            nb_queries += 1
-            TP = 0
-            total = len(predictions[qid])
-            for cid in predictions[qid]:
-                if cid in valid[qid] and valid[qid][cid] == 1:
-                    TP += 1
-            accuracy += TP / total
-
-            for cid in valid[qid].keys():
-                is_tp = cid in predictions[qid] and valid[qid][cid] == 1
-                is_fn = cid not in predictions[qid] and valid[qid][cid] == 1
-                if is_tp or is_fn:
-                    nb_relevant += 1
-            recall += TP / nb_relevant if nb_relevant > 0 else 0.0
-            
-            if accuracy + recall > 0:
-                fscore = 2 * accuracy * recall / (accuracy + recall)
+    for qid in valid.keys():
+        VP=0
+        VN=0
+        FP=0
+        FN=0
+        for cid in valid[qid].keys():
+            if cid in predictions[qid]:
+                if valid[qid][cid] == 1:
+                    VP+=1
+                else:
+                    FP+=1
             else:
-                fscore = 0
-            
-    mean_fscore = fscore / nb_queries
-    mean_accuracy = accuracy / nb_queries
-    mean_recall = recall / nb_queries
+                if valid[qid][cid] == 1:
+                    FN+=1
+                else:
+                    VN+=1
 
-    return mean_accuracy, mean_recall, mean_fscore
+        _precision = VP / (VP+FP)
+        _recall = VP/ (VP+FN)
+        precisions += _precision
+        recalls+= _recall
+
+        if _precision + _recall > 0:
+            fscores += 2 * _precision * _recall / (_precision + _recall)
+        else:
+            fscores += 0    
+            
+    mean_fscore = fscores / nb_queries
+    mean_precision = precisions / nb_queries
+    mean_recall = recalls / nb_queries
+
+    return mean_precision, mean_recall, mean_fscore
 
 # # A ajouter dans évaluation AUC
 #     vrais = []
