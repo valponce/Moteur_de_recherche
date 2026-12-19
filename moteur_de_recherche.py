@@ -241,8 +241,7 @@ def ecrire_soumission(classements, fichier, fichier_exemple="./data/sample_submi
             else:
                 etiquettes[(qid, cid)] = 0
             rang = rang + 1
-
-    # on suit exactement les lignes du fichier exemple de kaggle
+  
     f = open(fichier_exemple, encoding="utf-8")
     lignes = f.readlines()
     f.close()
