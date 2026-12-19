@@ -47,23 +47,6 @@ def vectorize_queries(queries_titles,vectorizer):
     """Vectorise les requete avec le vectorizer deja ajuste sur le corpus"""
     return vectorizer.transform(queries_titles)
 
-def select_kbest(requetes, documents, query_ids, doc_ids, valid, k=5):
-    """Calcule la similarite cosinus et retourne les k meilleurs IDs de documents par requete"""
-    similarity_matrix = cosine_similarity(requetes, documents)
-
-    predictions = {}
-    for row_id, qid in enumerate(query_ids):
-        valid_set = set(valid.get(qid, ()))
-        valid_doc_indices = np.array(
-                [i for i, doc_id in enumerate(doc_ids) if doc_id in valid_set],
-                dtype=int,
-        )
-
-        topk_id = np.argsort(-similarity_matrix[row_id, valid_doc_indices])[:k]
-        best_doc_indices = valid_doc_indices[topk_id]
-        predictions[qid] = doc_ids[best_doc_indices].tolist()
-    return predictions
-
 def evaluation(valid, predictions): 
     accuracy = 0
     recall = 0
@@ -105,7 +88,7 @@ def evaluation(valid, predictions):
 
 
 def classer_candidats(requetes, documents, query_ids, doc_ids, valid):
-    """Comme select_kbest mais garde le score de chaque candidat necessaire pour lAUC
+    """Pour chaque requete trie ses candidats par cosinus en gardant le score de chaque candidat necessaire pour lAUC
     Renvoie {qid [cid score ]} trie du meilleur au moins bon"""
     position_doc = {}
     for i in range(len(doc_ids)):
@@ -134,7 +117,7 @@ def classer_candidats(requetes, documents, query_ids, doc_ids, valid):
 
 
 def top_k(classements, k=5):
-    """Garde les k premiers candidats meme format que select_kbest"""
+    """Garde les k premiers candidats de chaque requete"""
     predictions = {}
     for qid in classements.keys():
         predictions[qid] = [cid for cid, score in classements[qid][:k]]

@@ -1,11 +1,10 @@
 import networkx as nx
 import numpy as np
-import pandas as pd
 
 
 def construire_graphe(corpus, queries):
     """Graphe oriente des citations un arc A -> B signifie A cite B
-    On ne garde que les article connus corpus + requetes"""
+    on ne garde que les article connus corpus + requetes"""
     G = nx.DiGraph()
     G.add_nodes_from(corpus.keys())
     G.add_nodes_from(queries.keys())
@@ -47,6 +46,19 @@ def top_centralite(centralite, corpus, queries, n=10):
             titre = queries[_id]["text"]   # dans queries le titre est dans text
         resultat.append((_id, valeur, titre))
     return resultat
+
+
+def retirer_liens_requetes(G, valid):
+    """Copie du graphe sans les arc entre une requete et ses candidats
+    Sinon on utiliserait directement la reponse les citation pour evaluer"""
+    G_eval = G.copy()
+    for qid in valid.keys():
+        for cid in valid[qid].keys():
+            if G_eval.has_edge(qid, cid):
+                G_eval.remove_edge(qid, cid)
+            if G_eval.has_edge(cid, qid):
+                G_eval.remove_edge(cid, qid)
+    return G_eval
 
 
 def moyenne_voisins(G, embeddings, alpha=0.5):
@@ -111,58 +123,3 @@ def classer_final(G, classements_texte, corpus, queries, poids_lien=10, poids_co
         liste.sort(key=lambda x: x[1], reverse=True)
         classements[qid] = liste
     return classements
-
-
-def classer_avec_embeddings(embeddings, valid):
-    """trie les candidats de chaque requete avec le cosinus entre leurs embeddings
-    requetes et documents sont dans le meme dictionnaire"""
-    classements = {}
-    for qid in valid.keys():
-        liste = []
-        for cid in valid[qid].keys():
-            if qid in embeddings and cid in embeddings:
-                u = embeddings[qid]
-                v = embeddings[cid]
-                score = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v) + 1e-10)
-            else:
-                score = 0
-            liste.append((cid, score))
-        liste.sort(key=lambda x: x[1], reverse=True)
-        classements[qid] = liste
-    return classements
-
-
-def tableau_top(centralite, nom, corpus, queries, n=10):
-    """tableau pandas avec les n articles les plus centraux"""
-    lignes = top_centralite(centralite, corpus, queries, n)
-    titres = []
-    valeurs = []
-    for _id, valeur, titre in lignes:
-        titres.append(titre[:60])
-        valeurs.append(round(valeur, 5))
-    return pd.DataFrame({"titre": titres, nom: valeurs})
-
-
-def ids_top(centralite, corpus, queries, n=20):
-    """ensemble des ids des n articles les plus centraux"""
-    ids = set()
-    for _id, valeur, titre in top_centralite(centralite, corpus, queries, n):
-        ids.add(_id)
-    return ids
-
-
-def part_liens_directs(G, valid):
-    """pourcentage de candidats pertinents et non pertinents relies directement a leur requete"""
-    nb_pos, lies_pos, nb_neg, lies_neg = 0, 0, 0, 0
-    for qid in valid.keys():
-        for cid in valid[qid].keys():
-            lie = G.has_edge(qid, cid) or G.has_edge(cid, qid)
-            if valid[qid][cid] == 1:
-                nb_pos += 1
-                if lie:
-                    lies_pos += 1
-            else:
-                nb_neg += 1
-                if lie:
-                    lies_neg += 1
-    return lies_pos / nb_pos * 100, lies_neg / nb_neg * 100
