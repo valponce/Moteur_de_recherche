@@ -230,11 +230,29 @@ def vecteur_themes(ldamodel, bow, ntopics):
     return vecteur
 
 
-def ecrire_soumission(classements, fichier):
-    """ecrit le fichier pour kaggle une ligne par paire requete candidat avec son score"""
-    with open(fichier, "w", encoding="utf-8") as f:
-        f.write("query-id,corpus-id,score\n")
-        for qid in classements:
-            for cid, score in classements[qid]:
-                f.write(f"{qid},{cid},{score}\n")
-    print("Fichier", fichier, "écrit")
+def ecrire_soumission(classements, fichier, fichier_test="./data/test_final.tsv", debut=0):
+    # on met tout les scores dans un dictionnaire pour les retrouver facilement
+    scores = {}
+    for qid in classements:
+        for cid, score in classements[qid]:
+            scores[(qid, cid)] = score
+
+    # on relit test_final dans le meme ordre que kaggle
+    f = open(fichier_test, encoding="utf-8")
+    lignes = f.readlines()
+    f.close()
+
+    sortie = open(fichier, "w", encoding="utf-8")
+    sortie.write("RowId,score\n")
+    numero = debut
+    for ligne in lignes[1:]:
+        morceaux = ligne.strip().split("\t")
+        if len(morceaux) < 2:
+            continue
+        qid = morceaux[0]
+        cid = morceaux[1]
+        score = scores.get((qid, cid), 0)
+        sortie.write(str(numero) + "," + str(score) + "\n")
+        numero = numero + 1
+    sortie.close()
+    print("Fichier", fichier, "écrit avec", numero - debut, "lignes")
