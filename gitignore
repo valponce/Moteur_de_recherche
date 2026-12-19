@@ -1,0 +1,13 @@
+# Données (trop lourdes pour le dépôt)
+data/
+models/
+
+# Fichiers générés
+soumission.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/

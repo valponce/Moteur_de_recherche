@@ -1,0 +1,10 @@
+# Data  à ne pas pousser 
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
